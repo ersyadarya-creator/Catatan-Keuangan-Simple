@@ -24,10 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor & Add Android
+      - name: Install Capacitor & Generate Assets
         run: |
           npm install
           npx --no-install cap add android
+          npx @capacitor/assets generate --android
           npx --no-install cap sync android
 
       - name: Build Debug APK
