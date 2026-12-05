@@ -52,6 +52,7 @@ jobs:
               splash_items = (
                   '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n'
                   '        <item name="windowSplashScreenBackground">#FFFFFF</item>\n'
+                  '        <item name="android:windowBackground">#FFFFFF</item>\n'
               )
               pattern = re.compile(
                   r'(<style\b[^>]*name=["\']AppTheme\.NoActionBarLaunch["\'][^>]*>)(.*?)(</style>)',
