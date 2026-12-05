@@ -49,19 +49,33 @@ jobs:
           styles_path = Path("android/app/src/main/res/values/styles.xml")
           if styles_path.exists():
               content = styles_path.read_text(encoding="utf-8")
-              splash_items = (
+
+              launch_items = (
                   '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n'
                   '        <item name="windowSplashScreenBackground">#FFFFFF</item>\n'
                   '        <item name="android:windowBackground">#FFFFFF</item>\n'
+                  '        <item name="android:forceDarkAllowed">false</item>\n'
               )
-              pattern = re.compile(
+              launch_pattern = re.compile(
                   r'(<style\b[^>]*name=["\']AppTheme\.NoActionBarLaunch["\'][^>]*>)(.*?)(</style>)',
                   re.DOTALL
               )
-              if pattern.search(content) and "windowSplashScreenBackground" not in content:
-                  content = pattern.sub(rf'\1\n{splash_items}\2\3', content, count=1)
-                  styles_path.write_text(content, encoding="utf-8")
+              if launch_pattern.search(content) and "windowSplashScreenBackground" not in content:
+                  content = launch_pattern.sub(rf'\1\n{launch_items}\2\3', content, count=1)
 
+              main_items = (
+                  '        <item name="android:windowBackground">#FFFFFF</item>\n'
+                  '        <item name="android:colorBackground">#FFFFFF</item>\n'
+                  '        <item name="android:forceDarkAllowed">false</item>\n'
+              )
+              main_pattern = re.compile(
+                  r'(<style\b[^>]*name=["\']AppTheme\.NoActionBar["\'][^>]*>)(.*?)(</style>)',
+                  re.DOTALL
+              )
+              if main_pattern.search(content) and "android:colorBackground" not in content:
+                  content = main_pattern.sub(rf'\1\n{main_items}\2\3', content, count=1)
+
+              styles_path.write_text(content, encoding="utf-8")
               print("=== STYLES.XML SETELAH DIPATCH ===")
               print(content)
           else:
