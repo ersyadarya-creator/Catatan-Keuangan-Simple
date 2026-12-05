@@ -1,7 +1,7 @@
 {
-  "name": "catatan-keuangan-simple",
+  "name": "kaskita",
   "version": "1.0.0",
-  "description": "Aplikasi Catatan Keuangan Simple UMKM",
+  "description": "Aplikasi KasKita Catatan Keuangan UMKM",
   "scripts": {
     "build": "echo 'Ready'"
   },
