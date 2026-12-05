@@ -1,4 +1,4 @@
-name: Build APK Catatan Keuangan Simple
+name: Build APK KasKita
 
 on:
   push:
@@ -36,10 +36,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Catatan-Keuangan-Simple.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/KasKita.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Catatan-Keuangan-Simple-APK
-          path: android/app/build/outputs/apk/debug/Catatan-Keuangan-Simple.apk
+          name: KasKita-APK
+          path: android/app/build/outputs/apk/debug/KasKita.apk
