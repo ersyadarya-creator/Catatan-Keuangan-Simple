@@ -7,8 +7,10 @@
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1500,
+      "launchShowDuration": 2000,
       "backgroundColor": "#FFFFFF",
+      "splashFullScreen": true,
+      "splashImmersive": true,
       "showSpinner": false
     }
   }
