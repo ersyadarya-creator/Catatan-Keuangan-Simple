@@ -29,10 +29,33 @@ jobs:
           npm install
           npx --no-install cap add android
           npx @capacitor/assets generate --android
+          mkdir -p www/assets
+          cp -r assets/* www/assets/
           npx --no-install cap sync android
 
-      - name: Build Debug APK
+      - name: Configure Splash Background & Build Debug APK
         run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          colors_path = Path("android/app/src/main/res/values/colors.xml")
+          if colors_path.exists():
+              txt = colors_path.read_text(encoding="utf-8")
+              if '<color name="splash_bg">' not in txt:
+                  txt = txt.replace("</resources>", '    <color name="splash_bg">#FFFFFF</color>\n</resources>')
+                  colors_path.write_text(txt, encoding="utf-8")
+
+          styles_path = Path("android/app/src/main/res/values/styles.xml")
+          if styles_path.exists():
+              st = styles_path.read_text(encoding="utf-8")
+              if "android:windowSplashScreenBackground" not in st:
+                  st = st.replace(
+                      "</style>",
+                      '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n    </style>',
+                      1
+                  )
+                  styles_path.write_text(st, encoding="utf-8")
+          EOF
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
