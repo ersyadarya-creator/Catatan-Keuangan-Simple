@@ -1,6 +1,6 @@
 {
-  "appId": "com.catatan.keuangansimple",
-  "appName": "Catatan Keuangan Simple",
+  "appId": "com.kaskita.app",
+  "appName": "KasKita",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
