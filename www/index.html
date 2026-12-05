@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Catatan Keuangan Simple</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 92px;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 16px 16px 22px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+    .header-top {
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+    }
+    header h1 {
+      font-size: 1.04rem;
+      margin: 0;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sub-brand {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* LAYOUT & CARD */
+    .container {
+      max-width: 500px;
+      margin: -10px auto 0;
+      padding: 0 14px 14px;
+      position: relative;
+      z-index: 11;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* PERIOD FILTER */
+    .period-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .period-btn {
+      background: transparent;
+      color: #475569;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .period-btn.active {
+      background: #0f172a;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    /* HERO LABA RUGI + STAT CARDS */
+    .profit-hero {
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .profit-hero .stat-label {
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .profit-hero .stat-val {
+      font-size: 1.25rem;
+      margin-top: 2px;
+    }
+    .hero-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+    }
+    .stat-box.in-box { background: #f0fdf4; border-color: #bbf7d0; }
+    .stat-box.out-box { background: #fef2f2; border-color: #fecaca; }
+    .stat-box.prive-box { background: #fffbeb; border-color: #fde68a; }
+    .stat-label {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .stat-val {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .green { color: var(--green); }
+    .red { color: var(--red); }
+    .blue { color: #1d4ed8; }
+    .amber { color: var(--amber); }
+
+    .saldo-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #cbd5e1;
+    }
+    .saldo-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #475569;
+    }
+    .saldo-chip strong {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    /* FORM & QUICK CHIPS */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 10px 0 5px;
+      color: #334155;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      background: #fff;
+      color: var(--ink);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .quick-nominal {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    .chip-nominal {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-nominal:active {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .tipe-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .tipe-pill {
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tipe-pill.active-in {
+      background: var(--green-bg);
+      border-color: #4ade80;
+      color: var(--green);
+    }
+    .tipe-pill.active-out {
+      background: var(--red-bg);
+      border-color: #f87171;
+      color: var(--red);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    button {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .btn-in {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+    .btn-out {
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.24);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+    }
+    .btn-sec {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+      padding: 9px 12px;
+      font-size: 0.81rem;
+    }
+    .btn-danger-outline {
+      background: #fef2f2;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 9px 12px;
+      font-size: 0.81rem;
+    }
+
+    /* LIST ITEMS */
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 10px;
+    }
+    .item:last-child { border-bottom: none; }
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .item-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .dot-in { background: var(--green-bg); color: var(--green); }
+    .dot-out { background: var(--red-bg); color: var(--red); }
+    .dot-piutang { background: #dbeafe; color: #1d4ed8; }
+    .dot-utang { background: var(--amber-bg); color: var(--amber); }
+
+    .meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .badge-unpaid { background: var(--amber-bg); color: var(--amber); }
+    .badge-paid { background: var(--green-bg); color: var(--green); }
+    .action-link {
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 22px 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .empty-state span {
+      display: block;
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    /* BOTTOM NAVIGATION */
+    .nav-bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      border-radius: 12px;
+      padding: 7px 4px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-weight: 600;
+    }
+    .nav-btn .nav-ico {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+    .nav-btn.active {
+      color: #1d4ed8;
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; animation: fadeIn 0.16s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TOAST NOTIFIKASI */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* LAYAR KUNCI PIN 6 DIGIT */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      color: #fff;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lock-screen.active { display: flex; }
+    .lock-box {
+      width: 100%;
+      max-width: 360px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 24px;
+      padding: 24px 18px 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .lock-badge {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+    .lock-title { font-size: 1.08rem; font-weight: 700; margin: 0 0 4px; }
+    .lock-sub { font-size: 0.8rem; color: #cbd5e1; margin-bottom: 14px; }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 11px;
+      margin: 14px 0 8px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #64748b;
+      background: transparent;
+      transition: transform 0.14s, background 0.14s, border-color 0.14s;
+    }
+    .pin-dot.filled {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      transform: scale(1.15);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    }
+    .pin-msg {
+      min-height: 20px;
+      font-size: 0.78rem;
+      color: #fca5a5;
+      margin-bottom: 10px;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .key-btn {
+      background: rgba(51, 65, 85, 0.9);
+      color: #fff;
+      padding: 14px 0;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .key-btn:active { background: #475569; }
+    .key-sub {
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+    }
+    .lock-foot {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.76rem;
+    }
+    .link-light {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      padding: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    /* MODAL PENGATURAN */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-md);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand-wrap">
+        <div class="brand-badge">📒</div>
+        <div style="min-width:0;">
+          <h1 id="headerWarung">Catatan Keuangan Simple</h1>
+          <div class="sub-brand">
+            <span id="headerDate"></span>
+            <span class="pin-pill" id="headerPinBadge">🔓 Tanpa PIN</span>
+          </div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="bukaModalPengaturan()">⚙️ Usaha & PIN</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- TAB 1: BERANDA -->
+    <div id="tab-beranda" class="tab-pane active">
+      <div class="card">
+        <div class="period-bar">
+          <button class="period-btn active" onclick="setPeriode('hari', this)">Hari Ini</button>
+          <button class="period-btn" onclick="setPeriode('minggu', this)">7 Hari</button>
+          <button class="period-btn" onclick="setPeriode('bulan', this)">Bulan Ini</button>
+          <button class="period-btn" onclick="setPeriode('semua', this)">Semua</button>
+        </div>
+
+        <div class="profit-hero">
+          <div>
+            <div class="stat-label">Laba / Rugi Usaha</div>
+            <div class="stat-val blue" id="labaRugi">Rp 0</div>
+          </div>
+          <div class="hero-icon">📈</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-box in-box">
+            <div class="stat-label">Penjualan</div>
+            <div class="stat-val green" id="totMasuk">Rp 0</div>
+          </div>
+          <div class="stat-box out-box">
+            <div class="stat-label">Biaya Usaha</div>
+            <div class="stat-val red" id="totBiaya">Rp 0</div>
+          </div>
+          <div class="stat-box prive-box">
+            <div class="stat-label">Prive</div>
+            <div class="stat-val amber" id="totPrive">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="saldo-strip">
+          <div class="saldo-chip">
+            💵 Saldo Tunai
+            <strong id="saldoTunai">Rp 0</strong>
+          </div>
+          <div class="saldo-chip">
+            💳 Transfer / QRIS
+            <strong id="saldoNonTunai">Rp 0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Catat Transaksi Cepat</div>
+
+        <div class="tipe-switch">
+          <button type="button" id="pillMasuk" class="tipe-pill active-in" onclick="pilihJenisForm('masuk')">+ Uang Masuk</button>
+          <button type="button" id="pillKeluar" class="tipe-pill" onclick="pilihJenisForm('keluar')">- Uang Keluar</button>
+        </div>
+
+        <label for="nominal">Nominal (Rp)</label>
+        <input type="number" id="nominal" placeholder="Contoh: 50000" inputmode="numeric" min="1" />
+        <div class="quick-nominal">
+          <button type="button" class="chip-nominal" onclick="isiNominalCepat(5000)">+5 rb</button>
+          <button type="button" class="chip-nominal" onclick="isiNominalCepat(10000)">+10 rb</button>
+          <button type="button" class="chip-nominal" onclick="isiNominalCepat(20000)">+20 rb</button>
+          <button type="button" class="chip-nominal" onclick="isiNominalCepat(50000)">+50 rb</button>
+          <button type="button" class="chip-nominal" onclick="isiNominalCepat(100000)">+100 rb</button>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="kategori">Kategori</label>
+            <select id="kategori"></select>
+          </div>
+          <div>
+            <label for="metode">Metode</label>
+            <select id="metode">
+              <option value="Tunai">Tunai</option>
+              <option value="Transfer / QRIS">Transfer / QRIS</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="tanggal">Tanggal</label>
+            <input type="date" id="tanggal" />
+          </div>
+          <div>
+            <label for="catatan">Catatan (Opsional)</label>
+            <input type="text" id="catatan" placeholder="Misal: Beli gas / 5 porsi" />
+          </div>
+        </div>
+
+        <button id="btnSimpanTransaksi" class="btn-in" style="width:100%; margin-top:14px;" onclick="tambahTransaksi()">
+          Simpan Uang Masuk
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 2: RIWAYAT & EKSPOR -->
+    <div id="tab-riwayat" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Riwayat Transaksi</span>
+          <button class="btn-sec" onclick="eksporCSV()">📥 Unduh CSV</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <select id="filterTipe" onchange="renderRiwayat()">
+            <option value="semua">Semua Tipe</option>
+            <option value="masuk">Uang Masuk</option>
+            <option value="keluar">Uang Keluar</option>
+          </select>
+          <select id="filterMetode" onchange="renderRiwayat()">
+            <option value="semua">Semua Metode</option>
+            <option value="Tunai">Tunai</option>
+            <option value="Transfer / QRIS">Transfer / QRIS</option>
+          </select>
+        </div>
+        <div id="daftarTransaksi"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cadangan Data (Backup)</div>
+        <div class="meta" style="margin-bottom:10px;">Simpan file cadangan agar data tetap aman saat ganti HP atau pembaruan aplikasi.</div>
+        <div class="grid-2">
+          <button class="btn-sec" onclick="backupJSON()">💾 Simpan Backup</button>
+          <button class="btn-sec" onclick="document.getElementById('fileRestore').click()">📂 Pulihkan Backup</button>
+        </div>
+        <input type="file" id="fileRestore" accept=".json" style="display:none;" onchange="restoreJSON(event)" />
+      </div>
+    </div>
+
+    <!-- TAB 3: CATATAN BON / UTANG-PIUTANG -->
+    <div id="tab-bon" class="tab-pane">
+      <div class="card">
+        <div class="card-title">Tambah Catatan Bon</div>
+        <div class="grid-2">
+          <div>
+            <label for="jenisBon">Jenis</label>
+            <select id="jenisBon">
+              <option value="piutang">Pelanggan Ngutang (Piutang)</option>
+              <option value="utang">Utang ke Pemasok (Utang)</option>
+            </select>
+          </div>
+          <div>
+            <label for="nominalBon">Nominal (Rp)</label>
+            <input type="number" id="nominalBon" placeholder="25000" inputmode="numeric" min="1" />
+          </div>
+        </div>
+        <label for="namaBon">Nama Pelanggan / Pemasok</label>
+        <input type="text" id="namaBon" placeholder="Contoh: Bu Siti / Agen Sembako" />
+        <label for="ketBon">Keterangan / Jatuh Tempo</label>
+        <input type="text" id="ketBon" placeholder="Misal: Bayar gajian tanggal 25" />
+        <button class="btn-primary" onclick="tambahBon()">Simpan Catatan Bon</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Daftar Bon Aktif & Lunas</div>
+        <div id="daftarBon"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- NAVIGASI BAWAH -->
+  <nav class="nav-bottom">
+    <button class="nav-btn active" onclick="bukaTab('beranda', this)">
+      <span class="nav-ico">🏠</span><span>Beranda</span>
+    </button>
+    <button class="nav-btn" onclick="bukaTab('riwayat', this)">
+      <span class="nav-ico">📋</span><span>Riwayat</span>
+    </button>
+    <button class="nav-btn" onclick="bukaTab('bon', this)">
+      <span class="nav-ico">🧾</span><span>Catatan Bon</span>
+    </button>
+  </nav>
+
+  <!-- LAYAR KUNCI PIN 6 DIGIT -->
+  <div id="lockScreen" class="lock-screen" aria-live="polite">
+    <div class="lock-box">
+      <div class="lock-badge">🔒</div>
+      <div class="lock-title" id="lockTitle">Kunci PIN 6 Digit</div>
+      <div class="lock-sub" id="lockSub">Masukkan PIN 6 digit pemilik usaha</div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-msg" id="pinMsg"></div>
+      <div class="keypad">
+        <button class="key-btn" onclick="tekanAngkaPin('1')">1</button>
+        <button class="key-btn" onclick="tekanAngkaPin('2')">2</button>
+        <button class="key-btn" onclick="tekanAngkaPin('3')">3</button>
+        <button class="key-btn" onclick="tekanAngkaPin('4')">4</button>
+        <button class="key-btn" onclick="tekanAngkaPin('5')">5</button>
+        <button class="key-btn" onclick="tekanAngkaPin('6')">6</button>
+        <button class="key-btn" onclick="tekanAngkaPin('7')">7</button>
+        <button class="key-btn" onclick="tekanAngkaPin('8')">8</button>
+        <button class="key-btn" onclick="tekanAngkaPin('9')">9</button>
+        <button class="key-btn key-sub" onclick="bersihkanPin()">Hapus</button>
+        <button class="key-btn" onclick="tekanAngkaPin('0')">0</button>
+        <button class="key-btn key-sub" onclick="hapusSatuPin()">⌫</button>
+      </div>
+      <div class="lock-foot" id="lockFoot">
+        <button class="link-light" onclick="resetPinSaja()">Lupa PIN? Reset PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN NAMA USAHA & PIN -->
+  <div id="modalPengaturan" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title">
+        <span>⚙️ Pengaturan Usaha & PIN</span>
+        <button class="action-link red" onclick="tutupModalPengaturan()">Tutup</button>
+      </div>
+
+      <label for="inputNamaWarung">Nama Warung / Usaha</label>
+      <input type="text" id="inputNamaWarung" placeholder="Contoh: Warung Bu Sri / Berkah Jaya" maxlength="50" />
+      <button class="btn-primary" onclick="simpanNamaWarung()">Simpan Nama Usaha</button>
+
+      <hr style="margin:18px 0; border:none; border-top:1px solid #e2e8f0;" />
+
+      <div class="card-title" style="margin-bottom:6px;">Keamanan PIN (6 Digit)</div>
+      <div class="meta" id="statusPinInfo" style="margin-bottom:8px;"></div>
+
+      <label for="inputPinBaru">PIN Baru (6 Angka)</label>
+      <input type="password" id="inputPinBaru" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456" />
+
+      <label for="inputPinKonfirmasi">Ulangi PIN Baru (6 Angka)</label>
+      <input type="password" id="inputPinKonfirmasi" inputmode="numeric" maxlength="6" placeholder="Ulangi 6 angka" />
+
+      <div class="btn-row">
+        <button class="btn-sec" onclick="simpanPinBaru()">Simpan / Ganti PIN</button>
+        <button class="btn-danger-outline" onclick="nonaktifkanPin()">Matikan PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KATEGORI_MASUK = ['Penjualan'];
+    const KATEGORI_KELUAR = [
+      'Kulakan / Bahan Baku',
+      'Operasional Usaha',
+      'Gaji / Upah',
+      'Prive / Pribadi'
+    ];
+
+    let dataKas = JSON.parse(localStorage.getItem('kas_umkm_v2')) || [];
+    let dataBon = JSON.parse(localStorage.getItem('bon_umkm_v2')) || [];
+    let profilUsaha = JSON.parse(localStorage.getItem('profil_usaha_v1')) || {
+      namaWarung: 'Catatan Keuangan Simple'
+    };
+    let pinConfig = JSON.parse(localStorage.getItem('pin_keamanan_v1')) || null;
+
+    let periodeAktif = 'hari';
+    let jenisFormAktif = 'masuk';
+    let inputPinAktif = '';
+    let percobaanGagal = 0;
+    let terkunciSampai = 0;
+    let modeSetupPin = null;
+    let pinSementara = '';
+    let toastTimer = null;
+
+    function tampilkanToast(pesan) {
+      const el = document.getElementById('toast');
+      el.textContent = pesan;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function hariIniStr() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().slice(0, 10);
+    }
+
+    function parseTanggalLokal(tglStr) {
+      const [y, m, d] = tglStr.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function formatRp(angka) {
+      const num = Number(angka) || 0;
+      const sign = num < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function slugNamaFile() {
+      const bersih = (profilUsaha.namaWarung || 'catatan_keuangan_simple')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      return bersih || 'catatan_keuangan_simple';
+    }
+
+    function renderHeaderUsaha() {
+      const nama = (profilUsaha.namaWarung || '').trim() || 'Catatan Keuangan Simple';
+      document.getElementById('headerWarung').textContent = nama;
+      document.title = nama;
+      const badge = document.getElementById('headerPinBadge');
+      if (pinConfig && pinConfig.enabled) {
+        badge.textContent = '🔒 PIN Aktif';
+      } else {
+        badge.textContent = '🔓 Tanpa PIN';
+      }
+    }
+
+    function pilihJenisForm(tipe) {
+      jenisFormAktif = tipe;
+      const pillMasuk = document.getElementById('pillMasuk');
+      const pillKeluar = document.getElementById('pillKeluar');
+      const btnSimpan = document.getElementById('btnSimpanTransaksi');
+
+      if (tipe === 'masuk') {
+        pillMasuk.className = 'tipe-pill active-in';
+        pillKeluar.className = 'tipe-pill';
+        btnSimpan.className = 'btn-in';
+        btnSimpan.textContent = 'Simpan Uang Masuk';
+      } else {
+        pillMasuk.className = 'tipe-pill';
+        pillKeluar.className = 'tipe-pill active-out';
+        btnSimpan.className = 'btn-out';
+        btnSimpan.textContent = 'Simpan Uang Keluar';
+      }
+
+      const selectEl = document.getElementById('kategori');
+      const daftar = tipe === 'masuk' ? KATEGORI_MASUK : KATEGORI_KELUAR;
+      selectEl.innerHTML = daftar.map(k => `<option value="${k}">${k}</option>`).join('');
+    }
+
+    function isiNominalCepat(tambah) {
+      const input = document.getElementById('nominal');
+      const saatIni = Number(input.value) || 0;
+      input.value = saatIni + tambah;
+    }
+
+    // --- LOGIKA PIN 6 DIGIT (SHA-256 + SALT) ---
+    async function hashPin(pin, salt) {
+      const enc = new TextEncoder();
+      const buf = await crypto.subtle.digest('SHA-256', enc.encode(`${salt}:${pin}`));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function buatSalt() {
+      const arr = new Uint8Array(8);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function perbaruiTitikPin() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('filled', idx < inputPinAktif.length);
+      });
+    }
+
+    function tampilkanLayarKunci(mode = 'buka') {
+      inputPinAktif = '';
+      perbaruiTitikPin();
+      document.getElementById('pinMsg').textContent = '';
+
+      if (mode === 'setup_awal') {
+        modeSetupPin = 'buat';
+        pinSementara = '';
+        document.getElementById('lockTitle').textContent = 'Buat PIN 6 Digit';
+        document.getElementById('lockSub').textContent = 'Atur PIN 6 angka untuk mengunci aplikasi saat ditutup';
+        document.getElementById('lockFoot').style.display = 'none';
+      } else {
+        modeSetupPin = null;
+        document.getElementById('lockTitle').textContent = 'Kunci PIN 6 Digit';
+        document.getElementById('lockSub').textContent = `Masukkan PIN pemilik ${profilUsaha.namaWarung || 'usaha'}`;
+        document.getElementById('lockFoot').style.display = 'flex';
+      }
+
+      document.getElementById('lockScreen').classList.add('active');
+    }
+
+    function sembunyikanLayarKunci() {
+      document.getElementById('lockScreen').classList.remove('active');
+      inputPinAktif = '';
+      modeSetupPin = null;
+      pinSementara = '';
+      perbaruiTitikPin();
+      document.getElementById('pinMsg').textContent = '';
+    }
+
+    function bersihkanPin() {
+      inputPinAktif = '';
+      perbaruiTitikPin();
+      document.getElementById('pinMsg').textContent = '';
+    }
+
+    function hapusSatuPin() {
+      inputPinAktif = inputPinAktif.slice(0, -1);
+      perbaruiTitikPin();
+      document.getElementById('pinMsg').textContent = '';
+    }
+
+    async function tekanAngkaPin(digit) {
+      const sekarang = Date.now();
+      if (sekarang < terkunciSampai) {
+        const sisaDetik = Math.ceil((terkunciSampai - sekarang) / 1000);
+        document.getElementById('pinMsg').textContent = `Terlalu banyak salah. Coba lagi dalam ${sisaDetik} detik.`;
+        return;
+      }
+
+      if (inputPinAktif.length >= 6) return;
+      inputPinAktif += digit;
+      perbaruiTitikPin();
+      document.getElementById('pinMsg').textContent = '';
+
+      if (inputPinAktif.length === 6) {
+        await prosesPinLengkap(inputPinAktif);
+      }
+    }
+
+    async function prosesPinLengkap(pin) {
+      if (modeSetupPin === 'buat') {
+        pinSementara = pin;
+        inputPinAktif = '';
+        perbaruiTitikPin();
+        modeSetupPin = 'konfirmasi';
+        document.getElementById('lockTitle').textContent = 'Ulangi PIN 6 Digit';
+        document.getElementById('lockSub').textContent = 'Masukkan kembali 6 angka PIN yang sama';
+        return;
+      }
+
+      if (modeSetupPin === 'konfirmasi') {
+        if (pin !== pinSementara) {
+          inputPinAktif = '';
+          perbaruiTitikPin();
+          modeSetupPin = 'buat';
+          pinSementara = '';
+          document.getElementById('lockTitle').textContent = 'Buat PIN 6 Digit';
+          document.getElementById('lockSub').textContent = 'PIN tidak cocok. Silakan ulangi dari awal';
+          document.getElementById('pinMsg').textContent = 'PIN pertama dan kedua berbeda.';
+          return;
+        }
+        const salt = buatSalt();
+        const digest = await hashPin(pin, salt);
+        pinConfig = { enabled: true, salt, hash: digest };
+        localStorage.setItem('pin_keamanan_v1', JSON.stringify(pinConfig));
+        renderHeaderUsaha();
+        sembunyikanLayarKunci();
+        tampilkanToast('PIN 6 digit berhasil dibuat');
+        return;
+      }
+
+      if (!pinConfig || !pinConfig.enabled) {
+        sembunyikanLayarKunci();
+        return;
+      }
+
+      const cekHash = await hashPin(pin, pinConfig.salt);
+      if (cekHash === pinConfig.hash) {
+        percobaanGagal = 0;
+        terkunciSampai = 0;
+        sembunyikanLayarKunci();
+      } else {
+        percobaanGagal += 1;
+        inputPinAktif = '';
+        perbaruiTitikPin();
+        if (percobaanGagal >= 5) {
+          terkunciSampai = Date.now() + 30000;
+          percobaanGagal = 0;
+          document.getElementById('pinMsg').textContent = 'Salah 5x. Tunggu 30 detik sebelum mencoba lagi.';
+        } else {
+          document.getElementById('pinMsg').textContent = `PIN salah (${percobaanGagal}/5).`;
+        }
+      }
+    }
+
+    function resetPinSaja() {
+      if (!confirm('Reset PIN yang lupa? Data transaksi dan bon tetap aman, lalu Anda bisa buat PIN baru.')) return;
+      pinConfig = null;
+      localStorage.removeItem('pin_keamanan_v1');
+      renderHeaderUsaha();
+      tampilkanLayarKunci('setup_awal');
+    }
+
+    // --- MODAL PENGATURAN USAHA & PIN ---
+    function bukaModalPengaturan() {
+      document.getElementById('inputNamaWarung').value = profilUsaha.namaWarung || '';
+      document.getElementById('inputPinBaru').value = '';
+      document.getElementById('inputPinKonfirmasi').value = '';
+      document.getElementById('statusPinInfo').textContent =
+        pinConfig && pinConfig.enabled
+          ? 'Status: PIN 6 digit AKTIF (otomatis terkunci saat aplikasi ditutup).'
+          : 'Status: PIN belum aktif.';
+      document.getElementById('modalPengaturan').classList.add('active');
+    }
+
+    function tutupModalPengaturan() {
+      document.getElementById('modalPengaturan').classList.remove('active');
+    }
+
+    function simpanNamaWarung() {
+      const nama = document.getElementById('inputNamaWarung').value.trim();
+      if (!nama) {
+        alert('Nama warung/usaha tidak boleh kosong.');
+        return;
+      }
+      profilUsaha.namaWarung = nama;
+      localStorage.setItem('profil_usaha_v1', JSON.stringify(profilUsaha));
+      renderHeaderUsaha();
+      tampilkanToast('Nama usaha disimpan');
+    }
+
+    async function simpanPinBaru() {
+      const p1 = document.getElementById('inputPinBaru').value.trim();
+      const p2 = document.getElementById('inputPinKonfirmasi').value.trim();
+      if (!/^\d{6}$/.test(p1)) {
+        alert('PIN harus tepat 6 digit angka.');
+        return;
+      }
+      if (p1 !== p2) {
+        alert('Konfirmasi PIN tidak sama.');
+        return;
+      }
+      const salt = buatSalt();
+      const digest = await hashPin(p1, salt);
+      pinConfig = { enabled: true, salt, hash: digest };
+      localStorage.setItem('pin_keamanan_v1', JSON.stringify(pinConfig));
+      document.getElementById('inputPinBaru').value = '';
+      document.getElementById('inputPinKonfirmasi').value = '';
+      document.getElementById('statusPinInfo').textContent = 'Status: PIN 6 digit AKTIF (otomatis terkunci saat aplikasi ditutup).';
+      renderHeaderUsaha();
+      tampilkanToast('PIN 6 digit berhasil disimpan');
+    }
+
+    function nonaktifkanPin() {
+      if (!pinConfig || !pinConfig.enabled) {
+        alert('PIN memang sedang tidak aktif.');
+        return;
+      }
+      if (!confirm('Matikan kunci PIN 6 digit?')) return;
+      pinConfig = null;
+      localStorage.removeItem('pin_keamanan_v1');
+      document.getElementById('statusPinInfo').textContent = 'Status: PIN belum aktif.';
+      renderHeaderUsaha();
+      tampilkanToast('PIN dimatikan');
+    }
+
+    // --- NAVIGASI & RINGKASAN ---
+    function bukaTab(nama, btn) {
+      document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + nama).classList.add('active');
+      btn.classList.add('active');
+      if (nama === 'riwayat') renderRiwayat();
+      if (nama === 'bon') renderBon();
+    }
+
+    function setPeriode(periode, btn) {
+      periodeAktif = periode;
+      document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRingkasan();
+    }
+
+    function cocokPeriode(tglStr) {
+      if (!tglStr) return false;
+      if (periodeAktif === 'semua') return true;
+      const todayStr = hariIniStr();
+      if (periodeAktif === 'hari') return tglStr === todayStr;
+      if (periodeAktif === 'bulan') return tglStr.slice(0, 7) === todayStr.slice(0, 7);
+      if (periodeAktif === 'minggu') {
+        const dToday = parseTanggalLokal(todayStr);
+        const dItem = parseTanggalLokal(tglStr);
+        const diff = Math.round((dToday - dItem) / (1000 * 60 * 60 * 24));
+        return diff >= 0 && diff <= 6;
+      }
+      return true;
+    }
+
+    function tambahTransaksi() {
+      const tipe = jenisFormAktif;
+      const nominal = Number(document.getElementById('nominal').value);
+      const kategori = document.getElementById('kategori').value;
+      const metode = document.getElementById('metode').value;
+      const tanggal = document.getElementById('tanggal').value || hariIniStr();
+      const catatan = document.getElementById('catatan').value.trim();
+
+      if (!nominal || nominal <= 0) {
+        alert('Masukkan nominal transaksi lebih dari 0.');
+        return;
+      }
+
+      dataKas.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        tanggal,
+        tipe,
+        nominal,
+        kategori,
+        metode,
+        catatan
+      });
+
+      simpanSemua();
+      document.getElementById('nominal').value = '';
+      document.getElementById('catatan').value = '';
+      tampilkanToast(tipe === 'masuk' ? 'Uang masuk dicatat' : 'Uang keluar dicatat');
+    }
+
+    function hapusTransaksi(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      dataKas = dataKas.filter(item => item.id !== id);
+      simpanSemua();
+      tampilkanToast('Transaksi dihapus');
+    }
+
+    function renderRingkasan() {
+      let masuk = 0, biayaUsaha = 0, prive = 0, tunai = 0, nonTunai = 0;
+
+      dataKas.forEach(item => {
+        const delta = item.tipe === 'masuk' ? item.nominal : -item.nominal;
+        if (item.metode === 'Tunai') tunai += delta;
+        else nonTunai += delta;
+
+        if (!cocokPeriode(item.tanggal)) return;
+
+        if (item.tipe === 'masuk') {
+          masuk += item.nominal;
+        } else if (item.kategori === 'Prive / Pribadi') {
+          prive += item.nominal;
+        } else {
+          biayaUsaha += item.nominal;
+        }
+      });
+
+      const laba = masuk - biayaUsaha;
+      const labaEl = document.getElementById('labaRugi');
+      labaEl.textContent = formatRp(laba);
+      labaEl.className = 'stat-val ' + (laba < 0 ? 'red' : 'blue');
+
+      document.getElementById('totMasuk').textContent = formatRp(masuk);
+      document.getElementById('totBiaya').textContent = formatRp(biayaUsaha);
+      document.getElementById('totPrive').textContent = formatRp(prive);
+      document.getElementById('saldoTunai').textContent = formatRp(tunai);
+      document.getElementById('saldoNonTunai').textContent = formatRp(nonTunai);
+    }
+
+    function renderRiwayat() {
+      const fTipe = document.getElementById('filterTipe').value;
+      const fMetode = document.getElementById('filterMetode').value;
+      const listEl = document.getElementById('daftarTransaksi');
+      listEl.innerHTML = '';
+
+      const hasil = dataKas.filter(t => {
+        if (fTipe !== 'semua' && t.tipe !== fTipe) return false;
+        if (fMetode !== 'semua' && t.metode !== fMetode) return false;
+        return true;
+      });
+
+      if (hasil.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><span>📭</span>Belum ada transaksi pada filter ini.</div>';
+        return;
+      }
+
+      hasil.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const isMasuk = item.tipe === 'masuk';
+        div.innerHTML = `
+          <div class="item-left">
+            <div class="item-dot ${isMasuk ? 'dot-in' : 'dot-out'}">${isMasuk ? '↙' : '↗'}</div>
+            <div>
+              <div><strong>${item.kategori}</strong>${item.catatan ? ' • ' + item.catatan : ''}</div>
+              <div class="meta">${item.tanggal} • ${item.metode}</div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="${isMasuk ? 'green' : 'red'}" style="font-weight:700;">
+              ${isMasuk ? '+' : '-'} ${formatRp(item.nominal)}
+            </div>
+            <button class="action-link red" onclick="hapusTransaksi(${item.id})">Hapus</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function tambahBon() {
+      const jenis = document.getElementById('jenisBon').value;
+      const nominal = Number(document.getElementById('nominalBon').value);
+      const nama = document.getElementById('namaBon').value.trim();
+      const ket = document.getElementById('ketBon').value.trim();
+
+      if (!nama || !nominal || nominal <= 0) {
+        alert('Isi nama dan nominal bon terlebih dahulu.');
+        return;
+      }
+
+      dataBon.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        tanggal: hariIniStr(),
+        jenis,
+        nama,
+        nominal,
+        ket,
+        lunas: false
+      });
+
+      simpanSemua();
+      document.getElementById('namaBon').value = '';
+      document.getElementById('nominalBon').value = '';
+      document.getElementById('ketBon').value = '';
+      tampilkanToast('Catatan bon disimpan');
+    }
+
+    function lunasiBon(id) {
+      const bon = dataBon.find(b => b.id === id);
+      if (!bon || bon.lunas) return;
+
+      const catatKas = confirm('Tandai bon ini LUNAS dan catat ke arus kas hari ini?');
+      let metodePelunasan = 'Tunai';
+
+      if (catatKas) {
+        const pilihMetode = prompt('Metode pelunasan: ketik 1 untuk Tunai atau 2 untuk Transfer / QRIS', '1');
+        if (pilihMetode === null) return;
+        if (pilihMetode.trim() === '2') {
+          metodePelunasan = 'Transfer / QRIS';
+        }
+
+        dataKas.unshift({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          tanggal: hariIniStr(),
+          tipe: bon.jenis === 'piutang' ? 'masuk' : 'keluar',
+          nominal: bon.nominal,
+          kategori: bon.jenis === 'piutang' ? 'Penjualan' : 'Kulakan / Bahan Baku',
+          metode: metodePelunasan,
+          catatan: `Pelunasan bon: ${bon.nama}`
+        });
+      }
+
+      bon.lunas = true;
+      bon.tanggalLunas = hariIniStr();
+      simpanSemua();
+      tampilkanToast('Bon ditandai lunas');
+    }
+
+    function hapusBon(id) {
+      if (!confirm('Hapus catatan bon ini?')) return;
+      dataBon = dataBon.filter(b => b.id !== id);
+      simpanSemua();
+      tampilkanToast('Catatan bon dihapus');
+    }
+
+    function renderBon() {
+      const listEl = document.getElementById('daftarBon');
+      listEl.innerHTML = '';
+
+      if (dataBon.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><span>🧾</span>Belum ada catatan utang atau piutang.</div>';
+        return;
+      }
+
+      dataBon.forEach(b => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const isPiutang = b.jenis === 'piutang';
+        div.innerHTML = `
+          <div class="item-left">
+            <div class="item-dot ${isPiutang ? 'dot-piutang' : 'dot-utang'}">${isPiutang ? '👤' : '📦'}</div>
+            <div>
+              <div>
+                <strong>${b.nama}</strong>
+                <span class="badge ${b.lunas ? 'badge-paid' : 'badge-unpaid'}">${b.lunas ? 'Lunas' : 'Belum Lunas'}</span>
+              </div>
+              <div class="meta">${isPiutang ? 'Pelanggan Ngutang' : 'Utang Pemasok'} • ${b.tanggal}${b.ket ? ' • ' + b.ket : ''}</div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div class="${isPiutang ? 'blue' : 'amber'}" style="font-weight:700;">${formatRp(b.nominal)}</div>
+            ${!b.lunas ? `<button class="action-link green" onclick="lunasiBon(${b.id})">Tandai Lunas</button>` : ''}
+            <button class="action-link red" onclick="hapusBon(${b.id})">Hapus</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    function simpanSemua() {
+      localStorage.setItem('kas_umkm_v2', JSON.stringify(dataKas));
+      localStorage.setItem('bon_umkm_v2', JSON.stringify(dataBon));
+      localStorage.setItem('profil_usaha_v1', JSON.stringify(profilUsaha));
+      renderRingkasan();
+      renderRiwayat();
+      renderBon();
+    }
+
+    function eksporCSV() {
+      if (dataKas.length === 0) return alert('Belum ada data transaksi untuk diunduh.');
+      let csv = 'Usaha,Tanggal,Tipe,Kategori,Metode,Nominal,Catatan\n';
+      const namaEsc = (profilUsaha.namaWarung || 'Catatan Keuangan Simple').replace(/"/g, '""');
+      dataKas.forEach(t => {
+        csv += `"${namaEsc}",${t.tanggal},${t.tipe},"${t.kategori}","${t.metode}",${t.nominal},"${(t.catatan || '').replace(/"/g, '""')}"\n`;
+      });
+      unduhFile(csv, `laporan_${slugNamaFile()}.csv`, 'text/csv;charset=utf-8;');
+    }
+
+    function backupJSON() {
+      const payload = JSON.stringify({ profilUsaha, dataKas, dataBon }, null, 2);
+      unduhFile(payload, `backup_${slugNamaFile()}.json`, 'application/json');
+    }
+
+    function restoreJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.dataKas) && Array.isArray(parsed.dataBon)) {
+            dataKas = parsed.dataKas;
+            dataBon = parsed.dataBon;
+            if (parsed.profilUsaha && typeof parsed.profilUsaha.namaWarung === 'string') {
+              profilUsaha = parsed.profilUsaha;
+              renderHeaderUsaha();
+            }
+            simpanSemua();
+            tampilkanToast('Backup berhasil dipulihkan');
+          } else {
+            alert('Format file backup tidak sesuai.');
+          }
+        } catch {
+          alert('Gagal membaca file backup.');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function unduhFile(konten, namaFile, mime) {
+      const blob = new Blob([konten], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = namaFile;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // --- INISIALISASI & KUNCI SAAT APLIKASI DITUTUP ---
+    pilihJenisForm('masuk');
+    document.getElementById('tanggal').value = hariIniStr();
+    document.getElementById('headerDate').textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+
+    renderHeaderUsaha();
+    simpanSemua();
+
+    if (pinConfig && pinConfig.enabled) {
+      tampilkanLayarKunci('buka');
+    }
+
+    // Hanya memicu kunci saat halaman ditutup/dimuat ulang (bukan saat sekadar pindah aplikasi)
+    window.addEventListener('pagehide', () => {
+      if (pinConfig && pinConfig.enabled) {
+        tampilkanLayarKunci('buka');
+      }
+    });
+  </script>
+</body>
+</html>
