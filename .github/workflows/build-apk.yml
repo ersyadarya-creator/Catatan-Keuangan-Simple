@@ -48,12 +48,14 @@ jobs:
           styles_path = Path("android/app/src/main/res/values/styles.xml")
           if styles_path.exists():
               st = styles_path.read_text(encoding="utf-8")
-              if "android:windowSplashScreenBackground" not in st:
-                  st = st.replace(
-                      "</style>",
-                      '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n    </style>',
-                      1
-                  )
+              splash_items = (
+                  '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n'
+                  '        <item name="windowSplashScreenBackground">#FFFFFF</item>\n'
+                  '        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>\n'
+                  '        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>\n'
+              )
+              if "windowSplashScreenBackground" not in st:
+                  st = st.replace("</style>", splash_items + "    </style>", 1)
                   styles_path.write_text(st, encoding="utf-8")
           EOF
           cd android
