@@ -33,9 +33,10 @@ jobs:
           cp -r assets/* www/assets/
           npx --no-install cap sync android
 
-      - name: Configure Splash Background & Build Debug APK
+      - name: Inspect & Configure Splash Theme
         run: |
           python3 - <<'EOF'
+          import re
           from pathlib import Path
 
           colors_path = Path("android/app/src/main/res/values/colors.xml")
@@ -47,17 +48,27 @@ jobs:
 
           styles_path = Path("android/app/src/main/res/values/styles.xml")
           if styles_path.exists():
-              st = styles_path.read_text(encoding="utf-8")
+              content = styles_path.read_text(encoding="utf-8")
               splash_items = (
                   '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n'
                   '        <item name="windowSplashScreenBackground">#FFFFFF</item>\n'
-                  '        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>\n'
-                  '        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>\n'
               )
-              if "windowSplashScreenBackground" not in st:
-                  st = st.replace("</style>", splash_items + "    </style>", 1)
-                  styles_path.write_text(st, encoding="utf-8")
+              pattern = re.compile(
+                  r'(<style\b[^>]*name=["\']AppTheme\.NoActionBarLaunch["\'][^>]*>)(.*?)(</style>)',
+                  re.DOTALL
+              )
+              if pattern.search(content) and "windowSplashScreenBackground" not in content:
+                  content = pattern.sub(rf'\1\n{splash_items}\2\3', content, count=1)
+                  styles_path.write_text(content, encoding="utf-8")
+
+              print("=== STYLES.XML SETELAH DIPATCH ===")
+              print(content)
+          else:
+              print("styles.xml tidak ditemukan")
           EOF
+
+      - name: Build Debug APK
+        run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
