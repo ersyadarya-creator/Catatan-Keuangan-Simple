@@ -1,8 +1,8 @@
-name: Build APK KasKita
+name: Build APK KasKita Admin
 
 on:
   push:
-    branches: [ main ]
+    branches: [ kaskita-admin ]
   workflow_dispatch:
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
           cp -r assets/* www/assets/
           npx --no-install cap sync android
 
-      - name: Inspect & Configure Splash Theme
+      - name: Configure Light Theme
         run: |
           python3 - <<'EOF'
           import re
@@ -49,37 +49,19 @@ jobs:
           styles_path = Path("android/app/src/main/res/values/styles.xml")
           if styles_path.exists():
               content = styles_path.read_text(encoding="utf-8")
-
-              launch_items = (
-                  '        <item name="android:windowSplashScreenBackground">#FFFFFF</item>\n'
-                  '        <item name="windowSplashScreenBackground">#FFFFFF</item>\n'
-                  '        <item name="android:windowBackground">#FFFFFF</item>\n'
-                  '        <item name="android:forceDarkAllowed">false</item>\n'
-              )
-              launch_pattern = re.compile(
-                  r'(<style\b[^>]*name=["\']AppTheme\.NoActionBarLaunch["\'][^>]*>)(.*?)(</style>)',
-                  re.DOTALL
-              )
-              if launch_pattern.search(content) and "windowSplashScreenBackground" not in content:
-                  content = launch_pattern.sub(rf'\1\n{launch_items}\2\3', content, count=1)
-
-              main_items = (
+              patch_items = (
                   '        <item name="android:windowBackground">#FFFFFF</item>\n'
                   '        <item name="android:colorBackground">#FFFFFF</item>\n'
                   '        <item name="android:forceDarkAllowed">false</item>\n'
               )
-              main_pattern = re.compile(
-                  r'(<style\b[^>]*name=["\']AppTheme\.NoActionBar["\'][^>]*>)(.*?)(</style>)',
-                  re.DOTALL
-              )
-              if main_pattern.search(content) and "android:colorBackground" not in content:
-                  content = main_pattern.sub(rf'\1\n{main_items}\2\3', content, count=1)
-
+              for style_name in ("AppTheme.NoActionBarLaunch", "AppTheme.NoActionBar"):
+                  pat = re.compile(
+                      rf'(<style\b[^>]*name=["\']{re.escape(style_name)}["\'][^>]*>)(.*?)(</style>)',
+                      re.DOTALL
+                  )
+                  if pat.search(content) and "android:colorBackground" not in content:
+                      content = pat.sub(rf'\1\n{patch_items}\2\3', content, count=1)
               styles_path.write_text(content, encoding="utf-8")
-              print("=== STYLES.XML SETELAH DIPATCH ===")
-              print(content)
-          else:
-              print("styles.xml tidak ditemukan")
           EOF
 
       - name: Build Debug APK
@@ -87,10 +69,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/KasKita.apk
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/KasKita-Admin.apk
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: KasKita-APK
-          path: android/app/build/outputs/apk/debug/KasKita.apk
+          name: KasKita-Admin-APK
+          path: android/app/build/outputs/apk/debug/KasKita-Admin.apk
