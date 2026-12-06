@@ -1,16 +1,17 @@
 {
-  "name": "kaskita",
+  "name": "kaskita-admin",
   "version": "1.0.0",
-  "description": "Aplikasi KasKita Catatan Keuangan UMKM",
+  "description": "Aplikasi Host / Admin KasKita untuk rekap dan audit data unit usaha",
+  "main": "www/index.html",
   "scripts": {
-    "build": "echo 'Ready'"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
-    "@capacitor/android": "^6.2.0",
-    "@capacitor/core": "^6.2.0"
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.2.0",
-    "@capacitor/assets": "^3.0.0"
+    "@capacitor/assets": "^3.0.0",
+    "@capacitor/cli": "^6.0.0"
   }
 }
