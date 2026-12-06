@@ -1,17 +1,8 @@
 {
-  "appId": "com.kaskita.app",
-  "appName": "KasKita",
+  "appId": "com.kaskita.admin",
+  "appName": "KasKita Admin",
   "webDir": "www",
   "server": {
     "androidScheme": "https"
-  },
-  "plugins": {
-    "SplashScreen": {
-      "launchShowDuration": 2000,
-      "backgroundColor": "#FFFFFF",
-      "splashFullScreen": true,
-      "splashImmersive": true,
-      "showSpinner": false
-    }
   }
 }
